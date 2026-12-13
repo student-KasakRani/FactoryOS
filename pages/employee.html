@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employees | FactoryOS</title>
+
+    <link rel="stylesheet" href="../css/output.css">
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="min-h-screen overflow-x-hidden bg-slate-50 text-slate-900">
+
+<div class="flex min-h-screen">
+
+    <!-- Sidebar backdrop -->
+    <button
+        id="sidebarBackdrop"
+        type="button"
+        aria-label="Close navigation menu"
+        class="fixed inset-0 z-40 hidden bg-slate-900/50 xl:hidden">
+    </button>
+
+    <!-- Sidebar -->
+    <aside
+        id="sidebar"
+        class="fixed inset-y-0 left-0 z-50 flex w-64 max-w-[85vw] -translate-x-full flex-col overflow-y-auto border-r border-slate-200 bg-white transition-transform duration-300 ease-in-out xl:static xl:inset-auto xl:z-auto xl:min-h-screen xl:max-w-none xl:translate-x-0 xl:shrink-0">
+
+        <div class="flex h-20 shrink-0 items-center justify-center border-b border-slate-200 px-6">
+            <div class="text-center">
+                <h1 class="text-3xl font-bold text-cyan-600">
+                    FactoryOS
+                </h1>
+                <p class="mt-1 text-xs text-slate-500">
+                    Smart Factory Management
+                </p>
+            </div>
+        </div>
+
+        <nav class="flex-1 space-y-2 p-4" aria-label="Main navigation">
+
+            <a href="../index.html"
+                class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 transition hover:bg-slate-100">
+                <i class="fas fa-chart-line w-5 text-center" aria-hidden="true"></i>
+                Dashboard
+            </a>
+
+            <a href="machines.html"
+                class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 transition hover:bg-slate-100">
+                <i class="fas fa-industry w-5 text-center" aria-hidden="true"></i>
+                Machines
+            </a>
+
+            <a href="inventory.html"
+                class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 transition hover:bg-slate-100">
+                <i class="fas fa-boxes w-5 text-center" aria-hidden="true"></i>
+                Inventory
+            </a>
+
+            <a href="production.html"
+                class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 transition hover:bg-slate-100">
+                <i class="fas fa-gears w-5 text-center" aria-hidden="true"></i>
+                Production
+            </a>
+
+            <a href="orders.html"
+                class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 transition hover:bg-slate-100">
+                <i class="fas fa-cart-shopping w-5 text-center" aria-hidden="true"></i>
+                Orders
+            </a>
+
+            <a href="invoice.html"
+                class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 transition hover:bg-slate-100">
+                <i class="fas fa-file-invoice w-5 text-center" aria-hidden="true"></i>
+                Invoice
+            </a>
+
+            <a href="reports.html"
+                class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 transition hover:bg-slate-100">
+                <i class="fas fa-chart-pie w-5 text-center" aria-hidden="true"></i>
+                Reports
+            </a>
+
+            <a href="employee.html"
+                aria-current="page"
+                class="flex items-center gap-3 rounded-xl bg-cyan-50 px-4 py-3 font-medium text-cyan-700">
+                <i class="fas fa-users w-5 text-center" aria-hidden="true"></i>
+                Employee
+            </a>
+
+            <a href="attendance.html"
+                class="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-600 transition hover:bg-slate-100">
+                <i class="fas fa-calendar-check w-5 text-center" aria-hidden="true"></i>
+                Attendance
+            </a>
+
+        </nav>
+    </aside>
+
+        <!-- Main content -->
+    <main class="min-w-0 flex-1">
+
+        <header class="flex flex-col gap-4 border-b border-slate-200 bg-white px-4 py-4 sm:px-6 lg:min-h-20 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+
+            <div class="flex min-w-0 items-center gap-3">
+
+                <button
+                    id="sidebarToggle"
+                    type="button"
+                    aria-label="Open navigation menu"
+                    aria-controls="sidebar"
+                    aria-expanded="false"
+                    class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 xl:hidden">
+                    <i class="fas fa-bars" aria-hidden="true"></i>
+                </button>
+
+                <div class="min-w-0">
+                    <h2 class="text-2xl font-bold sm:text-3xl">
+                        Employee
+                    </h2>
+                    <p class="mt-1 text-sm text-slate-500 sm:text-base">
+                        Employee Management Dashboard
+                    </p>
+                </div>
+
+            </div>
+
+            <button
+                id="addEmployeeBtn"
+                type="button"
+                class="w-full rounded-xl bg-cyan-500 px-6 py-3 text-white transition hover:bg-cyan-600 sm:w-auto">
+                <i class="fas fa-plus mr-2" aria-hidden="true"></i>
+                Add Employee
+            </button>
+
+        </header>
+
+        <section class="p-4 sm:p-6 lg:p-8">
+
+            <!-- Summary cards -->
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 sm:gap-6">
+
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                    <p class="text-slate-500">Total Employee</p>
+                    <h2
+                        id="totalEmployees"
+                        class="mt-3 text-3xl font-bold text-cyan-600 sm:text-4xl">0</h2>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                    <p class="text-slate-500">Present</p>
+                    <h2
+                        id="presentCount"
+                        class="mt-3 text-3xl font-bold text-green-600 sm:text-4xl">0</h2>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                    <p class="text-slate-500">On Leave</p>
+                    <h2
+                        id="onLeaveCount"
+                        class="mt-3 text-3xl font-bold text-yellow-600 sm:text-4xl">0</h2>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                    <p class="text-slate-500">Absent</p>
+                    <h2
+                        id="absentCount"
+                        class="mt-3 text-3xl font-bold text-red-600 sm:text-4xl">0</h2>
+                </div>
+
+            </div>
+
+            <!-- Employee directory -->
+            <div class="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+
+                <div class="flex flex-col gap-4 border-b border-slate-200 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+
+                    <h2 class="text-xl font-bold sm:text-2xl">
+                        Employee Directory
+                    </h2>
+
+                    <input
+                        id="employeeSearch"
+                        type="search"
+                        placeholder="Search employees..."
+                        aria-label="Search employees"
+                        class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-4 py-2 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100 sm:w-72">
+
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[600px] text-sm">
+
+                        <thead class="bg-slate-50 text-slate-600">
+                            <tr>
+                                <th class="px-6 py-4 text-left font-semibold">Employee</th>
+                                <th class="px-6 py-4 text-left font-semibold">Department</th>
+                                <th class="px-6 py-4 text-center font-semibold">Shift</th>
+                                <th class="px-6 py-4 text-center font-semibold">Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="employeesTableBody" class="divide-y divide-slate-100">
+                            <tr>
+                                <td colspan="4" class="px-6 py-8 text-center text-slate-400">
+                                    Loading employees...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+
+            <!-- Attendance chart -->
+            <div class="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+
+                <h2 class="mb-6 text-2xl font-bold">
+                    Attendance Summary (Last 7 Days)
+                </h2>
+
+                <div class="relative h-64 w-full sm:h-80">
+                    <canvas id="attendanceChart"></canvas>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="../js/app.js"></script>
+<script src="../js/employee.js"></script>
+<script src="../js/sidebar.js"></script>
+
+</body>
+</html>

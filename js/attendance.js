@@ -3,6 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const API_BASE = "http://localhost:5000/api";
 
     const employeeSelect = document.getElementById("employeeSelect");
+    const LAST_EMPLOYEE_KEY = "factoryos_last_attendance_employee";
     const dateInput = document.getElementById("attendanceDate");
     const shiftInput = document.getElementById("attendanceShift");
     const statusInput = document.getElementById("attendanceStatus");
@@ -109,6 +110,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function loadEmployees() {
+      const previouslySelectedEmployee = employeeSelect.value;
         employeeSelect.innerHTML = '<option value="">Loading employees...</option>';
 
         const data = await apiRequest("/employees");
@@ -133,6 +135,17 @@ document.addEventListener("DOMContentLoaded", () => {
         if (employees.length === 0) {
             showMessage("No employees found. Pehle Employees page par employee add karo.", true);
         }
+  const savedEmployeeId =
+    localStorage.getItem(LAST_EMPLOYEE_KEY);
+
+const employeeToSelect =
+    employees.some(employee => employee.employeeId === previouslySelectedEmployee)
+        ? previouslySelectedEmployee
+        : savedEmployeeId;
+
+if (employees.some(employee => employee.employeeId === employeeToSelect)) {
+    employeeSelect.value = employeeToSelect;
+}
     }
 
     function renderHistory() {
@@ -277,7 +290,7 @@ async function loadAttendanceAnalytics() {
 
             historySearch.value = "";
             await loadHistory();
-            await loadAttendanceAnalytics();
+            
         } catch (error) {
             showMessage(error.message, true);
         } finally {
@@ -291,9 +304,16 @@ async function loadAttendanceAnalytics() {
     form.addEventListener("submit", saveAttendance);
 
     employeeSelect.addEventListener("change", () => {
-        historySearch.value = "";
-        loadHistory();
-    });
+    historySearch.value = "";
+
+    if (employeeSelect.value) {
+        localStorage.setItem(LAST_EMPLOYEE_KEY, employeeSelect.value);
+    } else {
+        localStorage.removeItem(LAST_EMPLOYEE_KEY);
+    }
+
+    loadHistory();
+});
 
     historySearch.addEventListener("change", renderHistory);
 

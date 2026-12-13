@@ -107,6 +107,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const data = await response.json();
 
+            console.log("LOGIN RESPONSE CHECK:", {
+    status: response.status,
+    success: response.ok,
+    responseKeys: Object.keys(data),
+    hasToken: typeof data.token === "string" && data.token.length > 20,
+    hasAccessToken: typeof data.accessToken === "string" && data.accessToken.length > 20,
+    hasUser: !!data.user,
+    nestedKeys: data.data && typeof data.data === "object"
+        ? Object.keys(data.data)
+        : []
+});
+
             if (!response.ok) {
 
                 throw new Error(
@@ -132,12 +144,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 "success"
             );
 
-            setTimeout(() => {
-
-                window.location.href =
-                    "../dashboard.html";
-
-            }, 500);
+        setTimeout(() => {
+    window.location.href = "../dashboard.html";
+}, 500);
 
         } catch (error) {
 

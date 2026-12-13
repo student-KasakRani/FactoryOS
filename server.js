@@ -19,6 +19,8 @@ const inventoryMovementRoutes = require("./routes/inventoryMovementRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 const reportRoutes = require("./routes/reportRoutes");
 const productRoutes = require("./routes/productRoutes");
+const invoiceRoutes = require("./routes/invoiceRoutes");
+const orderRoutes = require("./routes/orderRoutes");
 
 dotenv.config();
 
@@ -56,6 +58,9 @@ app.use("/api/inventory-movements", inventoryMovementRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/products", productRoutes);
+app.use("/api/invoices", invoiceRoutes);
+app.use("/api/orders", orderRoutes);
+
 
 // ===============================
 // HEALTH CHECK

@@ -1,15 +1,16 @@
-
 document.addEventListener("DOMContentLoaded", () => {
+    // LOCAL DEVELOPMENT API
     const API_BASE = "http://localhost:5000/api";
 
+    // HTML ELEMENTS
     const tableBody = document.getElementById("employeesTableBody");
     const searchInput = document.getElementById("employeeSearch");
     const addEmployeeBtn = document.getElementById("addEmployeeBtn");
 
     const totalEmployeesEl = document.getElementById("totalEmployees");
-    const presentEmployeesEl = document.getElementById("presentEmployees");
-    const leaveEmployeesEl = document.getElementById("leaveEmployees");
-    const absentEmployeesEl = document.getElementById("absentEmployees");
+    const presentCountEl = document.getElementById("presentCount");
+    const onLeaveCountEl = document.getElementById("onLeaveCount");
+    const absentCountEl = document.getElementById("absentCount");
 
     const chartCanvas = document.getElementById("attendanceChart");
 
@@ -17,8 +18,9 @@ document.addEventListener("DOMContentLoaded", () => {
     let attendanceChart = null;
 
     // -----------------------------
-    // AUTHENTICATION
+    // AUTHENTICATION & API
     // -----------------------------
+
     function getToken() {
         return (
             localStorage.getItem("token") ||
@@ -36,56 +38,54 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const headers = {
-            Authorization: `Bearer ${token}`,
-            ...(options.body ? { "Content-Type": "application/json" } : {}),
-            ...options.headers
+            Accept: "application/json",
+            ...(options.headers || {}),
+            Authorization: `Bearer ${token}`
         };
 
-        const response = await fetch(`${API_BASE}${endpoint}`, {
-            ...options,
-            headers
-        });
+        if (options.body) {
+            headers["Content-Type"] = "application/json";
+        }
+
+        let response;
+
+        try {
+            response = await fetch(`${API_BASE}${endpoint}`, {
+                ...options,
+                headers
+            });
+        } catch (error) {
+            throw new Error(
+                "Backend se connection nahi ho raha. Check karo ki server.js chal raha hai."
+            );
+        }
 
         const data = await response.json().catch(() => ({}));
 
         if (!response.ok) {
             if (response.status === 401 || response.status === 403) {
                 throw new Error(
-                    data.message || "Session expire hai ya permission nahi hai."
+                    data.message ||
+                    "Session expire hai ya tumhare account ko permission nahi hai."
                 );
             }
 
-            throw new Error(data.message || "API request failed.");
+            throw new Error(
+                data.message || `Request failed (${response.status}).`
+            );
         }
 
         return data;
     }
 
-    // -----------------------------
-    // HELPERS
-    // -----------------------------
     function showMessage(message) {
-        alert(message);
-    }
-
-    function formatDate(dateValue) {
-        if (!dateValue) return "—";
-
-        const date = new Date(dateValue);
-
-        if (Number.isNaN(date.getTime())) return "—";
-
-        return date.toLocaleDateString("en-IN", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric"
-        });
+        window.alert(message);
     }
 
     function titleCase(value) {
         if (!value) return "—";
 
-        return value
+        return String(value)
             .replaceAll("_", " ")
             .replace(/\b\w/g, letter => letter.toUpperCase());
     }
@@ -97,22 +97,41 @@ document.addEventListener("DOMContentLoaded", () => {
         return cell;
     }
 
-    function getStatusClass(status) {
-        if (status === "active") {
-            return "bg-green-500/20 text-green-400";
-        }
+    function getStatusClasses(status) {
+        switch (status) {
+            case "active":
+                return "bg-green-100 text-green-700";
 
-        if (status === "on_leave") {
-            return "bg-yellow-500/20 text-yellow-400";
-        }
+            case "inactive":
+                return "bg-red-100 text-red-700";
 
-        return "bg-red-500/20 text-red-400";
+            case "on_leave":
+                return "bg-yellow-100 text-yellow-700";
+
+            default:
+                return "bg-slate-100 text-slate-700";
+        }
     }
 
     // -----------------------------
     // LOAD EMPLOYEES
     // -----------------------------
+
     async function loadEmployees() {
+        if (tableBody) {
+            tableBody.replaceChildren();
+
+            const row = document.createElement("tr");
+            const cell = createCell(
+                "Loading employees...",
+                "px-6 py-8 text-center text-slate-500"
+            );
+
+            cell.colSpan = 4;
+            row.appendChild(cell);
+            tableBody.appendChild(row);
+        }
+
         try {
             const data = await apiRequest("/employees");
 
@@ -129,15 +148,18 @@ document.addEventListener("DOMContentLoaded", () => {
                 tableBody.replaceChildren();
 
                 const row = document.createElement("tr");
-                const cell = document.createElement("td");
+                const cell = createCell(
+                    error.message,
+                    "px-6 py-8 text-center text-red-600"
+                );
 
                 cell.colSpan = 4;
-                cell.className =
-                    "px-6 py-8 text-center text-red-400";
-                cell.textContent = error.message;
-
                 row.appendChild(cell);
                 tableBody.appendChild(row);
+            }
+
+            if (totalEmployeesEl) {
+                totalEmployeesEl.textContent = "—";
             }
         }
     }
@@ -145,6 +167,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // -----------------------------
     // RENDER EMPLOYEE TABLE
     // -----------------------------
+
     function renderEmployees() {
         if (!tableBody) return;
 
@@ -171,15 +194,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (filteredEmployees.length === 0) {
             const row = document.createElement("tr");
-            const cell = document.createElement("td");
+
+            const cell = createCell(
+                query
+                    ? "No matching employees found."
+                    : "No employees found. Click Add Employee to create one.",
+                "px-6 py-8 text-center text-slate-500"
+            );
 
             cell.colSpan = 4;
-            cell.className =
-                "px-6 py-8 text-center text-slate-400";
-            cell.textContent = query
-                ? "No matching employees found."
-                : "No employees found. Click Add Employee to create one.";
-
             row.appendChild(cell);
             tableBody.appendChild(row);
             return;
@@ -187,42 +210,48 @@ document.addEventListener("DOMContentLoaded", () => {
 
         filteredEmployees.forEach(employee => {
             const row = document.createElement("tr");
-            row.className = "border-t border-slate-800 hover:bg-slate-800/50";
 
-            // Employee name and ID
+            row.className =
+                "border-t border-slate-200 transition hover:bg-slate-50";
+
+            // EMPLOYEE NAME AND ID
             const employeeCell = document.createElement("td");
             employeeCell.className = "px-6 py-4";
 
             const name = document.createElement("p");
-            name.className = "font-medium";
+            name.className = "font-medium text-slate-900";
             name.textContent = employee.name || "Unnamed Employee";
 
             const id = document.createElement("p");
-            id.className = "text-xs text-slate-400 mt-1";
+            id.className = "mt-1 text-xs text-slate-500";
             id.textContent = employee.employeeId || "No employee ID";
 
             employeeCell.append(name, id);
 
-            // Department
-            const departmentCell = createCell(employee.department || "Other");
-
-            // Shift
-            const shiftCell = createCell(
-                titleCase(employee.currentShift),
-                "px-6 py-4 text-center"
+            // DEPARTMENT
+            const departmentCell = createCell(
+                employee.department || "Other",
+                "px-6 py-4 text-slate-700"
             );
 
-            // Employee account status, not today's attendance
+            // SHIFT
+            const shiftCell = createCell(
+                titleCase(employee.currentShift),
+                "px-6 py-4 text-center text-slate-700"
+            );
+
+            // ACCOUNT STATUS
             const statusCell = document.createElement("td");
             statusCell.className = "px-6 py-4 text-center";
 
-            const statusBadge = document.createElement("span");
-            statusBadge.className =
-                `${getStatusClass(employee.status)} px-3 py-1 rounded-full text-xs`;
+            const badge = document.createElement("span");
+            badge.className =
+                `inline-block rounded-full px-3 py-1 text-xs font-medium ${
+                    getStatusClasses(employee.status)
+                }`;
 
-            statusBadge.textContent = titleCase(employee.status);
-
-            statusCell.appendChild(statusBadge);
+            badge.textContent = titleCase(employee.status);
+            statusCell.appendChild(badge);
 
             row.append(
                 employeeCell,
@@ -240,10 +269,10 @@ document.addEventListener("DOMContentLoaded", () => {
             totalEmployeesEl.textContent = employees.length;
         }
     }
-
-    // -----------------------------
+        // -----------------------------
     // ATTENDANCE ANALYTICS
     // -----------------------------
+
     async function loadAttendanceAnalytics() {
         try {
             const data = await apiRequest(
@@ -252,33 +281,42 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const summary = data.summary || {};
 
-            if (presentEmployeesEl) {
-                presentEmployeesEl.textContent = summary.present ?? 0;
+            if (presentCountEl) {
+                presentCountEl.textContent = summary.present ?? 0;
             }
 
-            if (leaveEmployeesEl) {
-                leaveEmployeesEl.textContent = summary.onLeave ?? 0;
+            if (onLeaveCountEl) {
+                onLeaveCountEl.textContent = summary.onLeave ?? 0;
             }
 
-            if (absentEmployeesEl) {
-                absentEmployeesEl.textContent = summary.absent ?? 0;
+            if (absentCountEl) {
+                absentCountEl.textContent = summary.absent ?? 0;
             }
 
             renderAttendanceChart(summary);
         } catch (error) {
             console.error("Attendance analytics error:", error);
 
-            if (presentEmployeesEl) presentEmployeesEl.textContent = "—";
-            if (leaveEmployeesEl) leaveEmployeesEl.textContent = "—";
-            if (absentEmployeesEl) absentEmployeesEl.textContent = "—";
+            if (presentCountEl) presentCountEl.textContent = "—";
+            if (onLeaveCountEl) onLeaveCountEl.textContent = "—";
+            if (absentCountEl) absentCountEl.textContent = "—";
+
+            if (attendanceChart) {
+                attendanceChart.destroy();
+                attendanceChart = null;
+            }
         }
     }
 
     // -----------------------------
-    // ATTENDANCE CHART
+    // LIGHT-THEME ATTENDANCE CHART
     // -----------------------------
+
     function renderAttendanceChart(summary) {
-        if (!chartCanvas || typeof Chart === "undefined") return;
+        if (!chartCanvas || typeof Chart === "undefined") {
+            console.error("Attendance chart canvas ya Chart.js nahi mila.");
+            return;
+        }
 
         if (attendanceChart) {
             attendanceChart.destroy();
@@ -286,45 +324,69 @@ document.addEventListener("DOMContentLoaded", () => {
 
         attendanceChart = new Chart(chartCanvas, {
             type: "bar",
+
             data: {
                 labels: ["Present", "Absent", "On Leave"],
+
                 datasets: [{
                     label: "Attendance records (last 7 days)",
+
                     data: [
-                        summary.present || 0,
-                        summary.absent || 0,
-                        summary.onLeave || 0
+                        summary.present ?? 0,
+                        summary.absent ?? 0,
+                        summary.onLeave ?? 0
                     ],
+
                     backgroundColor: [
-                        "rgba(74, 222, 128, 0.75)",
-                        "rgba(248, 113, 113, 0.75)",
-                        "rgba(250, 204, 21, 0.75)"
+                        "rgba(34, 197, 94, 0.75)",
+                        "rgba(239, 68, 68, 0.75)",
+                        "rgba(234, 179, 8, 0.75)"
                     ],
+
+                    borderColor: [
+                        "#16a34a",
+                        "#dc2626",
+                        "#ca8a04"
+                    ],
+
+                    borderWidth: 1,
                     borderRadius: 8
                 }]
             },
+
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+
                 plugins: {
                     legend: {
                         labels: {
-                            color: "#cbd5e1"
+                            color: "#475569"
                         }
                     }
                 },
+
                 scales: {
                     x: {
-                        ticks: { color: "#cbd5e1" },
-                        grid: { color: "rgba(148, 163, 184, 0.1)" }
+                        ticks: {
+                            color: "#475569"
+                        },
+                        grid: {
+                            color: "rgba(148, 163, 184, 0.15)"
+                        }
                     },
+
                     y: {
                         beginAtZero: true,
+
                         ticks: {
-                            color: "#cbd5e1",
+                            color: "#475569",
                             precision: 0
                         },
-                        grid: { color: "rgba(148, 163, 184, 0.1)" }
+
+                        grid: {
+                            color: "rgba(148, 163, 184, 0.2)"
+                        }
                     }
                 }
             }
@@ -334,56 +396,104 @@ document.addEventListener("DOMContentLoaded", () => {
     // -----------------------------
     // ADD EMPLOYEE MODAL
     // -----------------------------
+
     function openAddEmployeeModal() {
         if (document.getElementById("employeeModal")) return;
 
         const modal = document.createElement("div");
+
         modal.id = "employeeModal";
         modal.className =
-            "fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4";
+            "fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4";
 
+        // Static HTML only. Employee input is rendered using textContent.
         modal.innerHTML = `
-            <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-                <div class="flex items-center justify-between mb-6">
-                    <h2 class="text-2xl font-bold">Add Employee</h2>
-                    <button type="button" id="closeEmployeeModal"
-                        class="text-slate-400 hover:text-white text-2xl"
+            <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="employeeModalTitle"
+                class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl">
+
+                <div class="mb-6 flex items-center justify-between">
+                    <h2 id="employeeModalTitle" class="text-2xl font-bold">
+                        Add Employee
+                    </h2>
+
+                    <button
+                        type="button"
+                        id="closeEmployeeModal"
+                        class="rounded-lg px-3 py-1 text-2xl text-slate-500 hover:bg-slate-100"
                         aria-label="Close">&times;</button>
                 </div>
 
-                <form id="employeeForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <form id="employeeForm" class="grid grid-cols-1 gap-4 md:grid-cols-2">
+
                     <div>
-                        <label class="block text-sm text-slate-300 mb-2">Full Name *</label>
-                        <input name="name" required maxlength="100"
-                            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 outline-none focus:border-cyan-400"
+                        <label for="employeeName" class="mb-2 block text-sm font-medium">
+                            Full Name *
+                        </label>
+                        <input
+                            id="employeeName"
+                            name="name"
+                            required
+                            maxlength="100"
+                            autocomplete="name"
+                            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
                             placeholder="Employee name">
                     </div>
 
                     <div>
-                        <label class="block text-sm text-slate-300 mb-2">Employee ID *</label>
-                        <input name="employeeId" required maxlength="50"
-                            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 outline-none focus:border-cyan-400"
-                            placeholder="EMP002">
+                        <label for="employeeIdInput" class="mb-2 block text-sm font-medium">
+                            Employee ID *
+                        </label>
+                        <input
+                            id="employeeIdInput"
+                            name="employeeId"
+                            required
+                            maxlength="50"
+                            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+                            placeholder="EMP004">
                     </div>
 
                     <div>
-                        <label class="block text-sm text-slate-300 mb-2">Email *</label>
-                        <input name="email" type="email" required
-                            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 outline-none focus:border-cyan-400"
+                        <label for="employeeEmail" class="mb-2 block text-sm font-medium">
+                            Email *
+                        </label>
+                        <input
+                            id="employeeEmail"
+                            name="email"
+                            type="email"
+                            required
+                            maxlength="254"
+                            autocomplete="email"
+                            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
                             placeholder="employee@example.com">
                     </div>
 
                     <div>
-                        <label class="block text-sm text-slate-300 mb-2">Temporary Password *</label>
-                        <input name="password" type="password" required minlength="6" autocomplete="new-password"
-                            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 outline-none focus:border-cyan-400"
-                            placeholder="Create password">
+                        <label for="employeePassword" class="mb-2 block text-sm font-medium">
+                            Temporary Password *
+                        </label>
+                        <input
+                            id="employeePassword"
+                            name="password"
+                            type="password"
+                            required
+                            minlength="8"
+                            maxlength="128"
+                            autocomplete="new-password"
+                            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+                            placeholder="At least 8 characters">
                     </div>
 
                     <div>
-                        <label class="block text-sm text-slate-300 mb-2">Department</label>
-                        <select name="department"
-                            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 outline-none">
+                        <label for="employeeDepartment" class="mb-2 block text-sm font-medium">
+                            Department
+                        </label>
+                        <select
+                            id="employeeDepartment"
+                            name="department"
+                            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-cyan-500">
                             <option value="Production">Production</option>
                             <option value="Inventory">Inventory</option>
                             <option value="Maintenance">Maintenance</option>
@@ -395,47 +505,77 @@ document.addEventListener("DOMContentLoaded", () => {
                     </div>
 
                     <div>
-                        <label class="block text-sm text-slate-300 mb-2">Designation</label>
-                        <input name="designation" maxlength="100"
-                            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 outline-none"
+                        <label for="employeeDesignation" class="mb-2 block text-sm font-medium">
+                            Designation
+                        </label>
+                        <input
+                            id="employeeDesignation"
+                            name="designation"
+                            maxlength="100"
+                            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-cyan-500"
                             placeholder="Production Operator">
                     </div>
 
                     <div>
-                        <label class="block text-sm text-slate-300 mb-2">Phone</label>
-                        <input name="phone" type="tel" maxlength="20"
-                            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 outline-none"
+                        <label for="employeePhone" class="mb-2 block text-sm font-medium">
+                            Phone
+                        </label>
+                        <input
+                            id="employeePhone"
+                            name="phone"
+                            type="tel"
+                            maxlength="20"
+                            autocomplete="tel"
+                            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-cyan-500"
                             placeholder="Phone number">
                     </div>
 
                     <div>
-                        <label class="block text-sm text-slate-300 mb-2">Shift</label>
-                        <select name="currentShift"
-                            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 outline-none">
+                        <label for="employeeShift" class="mb-2 block text-sm font-medium">
+                            Shift
+                        </label>
+                        <select
+                            id="employeeShift"
+                            name="currentShift"
+                            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-cyan-500">
                             <option value="morning">Morning</option>
                             <option value="evening">Evening</option>
                             <option value="night">Night</option>
                         </select>
                     </div>
 
-                    <div class="md:col-span-2 flex justify-end gap-3 pt-4">
-                        <button type="button" id="cancelEmployeeModal"
-                            class="px-5 py-3 rounded-xl bg-slate-700 hover:bg-slate-600">
+                    <div class="flex justify-end gap-3 pt-4 md:col-span-2">
+                        <button
+                            type="button"
+                            id="cancelEmployeeModal"
+                            class="rounded-xl border border-slate-300 px-5 py-3 text-slate-700 hover:bg-slate-100">
                             Cancel
                         </button>
 
-                        <button type="submit" id="saveEmployeeBtn"
-                            class="px-5 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-600 font-semibold">
+                        <button
+                            type="submit"
+                            id="saveEmployeeBtn"
+                            class="rounded-xl bg-cyan-600 px-5 py-3 font-semibold text-white hover:bg-cyan-700 disabled:cursor-not-allowed disabled:opacity-60">
                             Save Employee
                         </button>
                     </div>
+
                 </form>
             </div>
         `;
 
         document.body.appendChild(modal);
 
-        const closeModal = () => modal.remove();
+        function closeModal() {
+            document.removeEventListener("keydown", handleEscape);
+            modal.remove();
+        }
+
+        function handleEscape(event) {
+            if (event.key === "Escape" && document.body.contains(modal)) {
+                closeModal();
+            }
+        }
 
         modal.querySelector("#closeEmployeeModal")
             .addEventListener("click", closeModal);
@@ -447,6 +587,8 @@ document.addEventListener("DOMContentLoaded", () => {
             if (event.target === modal) closeModal();
         });
 
+        document.addEventListener("keydown", handleEscape);
+
         modal.querySelector("#employeeForm")
             .addEventListener("submit", async event => {
                 event.preventDefault();
@@ -457,21 +599,40 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 const employeeData = Object.fromEntries(formData.entries());
 
-                // Remove accidental leading/trailing spaces from text fields.
+                // Trim text fields, but do not change the password.
                 Object.keys(employeeData).forEach(key => {
-                    if (typeof employeeData[key] === "string") {
+                    if (
+                        key !== "password" &&
+                        typeof employeeData[key] === "string"
+                    ) {
                         employeeData[key] = employeeData[key].trim();
                     }
                 });
+
+                if (
+                    !employeeData.name ||
+                    !employeeData.employeeId ||
+                    !employeeData.email ||
+                    !employeeData.password
+                ) {
+                    showMessage("Please fill all required fields.");
+                    return;
+                }
 
                 saveButton.disabled = true;
                 saveButton.textContent = "Saving...";
 
                 try {
-                    await apiRequest("/employees", {
+                    const result = await apiRequest("/employees", {
                         method: "POST",
                         body: JSON.stringify(employeeData)
                     });
+
+                    if (result.success === false) {
+                        throw new Error(
+                            result.message || "Employee create nahi hua."
+                        );
+                    }
 
                     closeModal();
                     showMessage("Employee created successfully.");
@@ -482,7 +643,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     ]);
                 } catch (error) {
                     console.error("Create employee error:", error);
+
                     showMessage(error.message);
+
                     saveButton.disabled = false;
                     saveButton.textContent = "Save Employee";
                 }
@@ -490,8 +653,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // -----------------------------
-    // EVENTS
+    // EVENT LISTENERS
     // -----------------------------
+
     if (searchInput) {
         searchInput.addEventListener("input", renderEmployees);
     }
@@ -503,6 +667,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // -----------------------------
     // INITIAL LOAD
     // -----------------------------
+
     loadEmployees();
     loadAttendanceAnalytics();
 

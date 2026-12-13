@@ -501,7 +501,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // --------------------------------------------------
 
     async function loadDashboard() {
-
+     if (!document.getElementById("todayProduction")) return;
         try {
 
             // ------------------------------------------
@@ -4643,6 +4643,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
                         </select>
 
+                        <input
+    id="newOrderExpectedDelivery"
+    type="date"
+    class="
+        w-full
+        bg-slate-800
+        border border-slate-700
+        rounded-xl
+        px-4 py-3
+        outline-none
+        focus:border-cyan-400
+    "
+>
+
                     </div>
 
 
@@ -4742,168 +4756,86 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // -----------------------------------------
-    // Handle New Order
-    // -----------------------------------------
+    async function handleNewOrderSubmit(event) {
 
-    function handleNewOrderSubmit(event) {
+    event.preventDefault();
 
-        event.preventDefault();
+    const id = document.getElementById("newOrderId").value.trim();
+    const customer = document.getElementById("newOrderCustomer").value.trim();
+    const product = document.getElementById("newOrderProduct").value.trim();
+    const amount = Number(document.getElementById("newOrderAmount").value);
+    const payment = document.getElementById("newOrderPayment").value;
+    const delivery = document.getElementById("newOrderDelivery").value;
+    const expectedDeliveryDate = document .getElementById("newOrderExpectedDelivery") .value;
 
+    if (!id || !customer || !product) {
+        alert("Please fill all order details.");
+        return;
+    }
 
-        const id =
-            document
-                .getElementById("newOrderId")
-                .value
-                .trim();
+    if (amount <= 0) {
+        alert("Order amount must be greater than ₹0.");
+        return;
+    }
 
+    const token =
+        localStorage.getItem("token") ||
+        localStorage.getItem("accessToken");
 
-        const customer =
-            document
-                .getElementById("newOrderCustomer")
-                .value
-                .trim();
+    if (!token) {
+        alert("Login required. Please login first.");
+        return;
+    }
 
+    try {
 
-        const product =
-            document
-                .getElementById("newOrderProduct")
-                .value
-                .trim();
-
-
-        const amount =
-            Number(
-                document
-                    .getElementById("newOrderAmount")
-                    .value
-            );
-
-
-        const payment =
-            document
-                .getElementById("newOrderPayment")
-                .value;
-
-
-        const delivery =
-            document
-                .getElementById("newOrderDelivery")
-                .value;
-
-
-        // -----------------------------------------
-        // Validation
-        // -----------------------------------------
-
-        if (
-            !id ||
-            !customer ||
-            !product
-        ) {
-
-            alert(
-                "Please fill all order details."
-            );
-
-            return;
-
-        }
-
-
-        if (amount <= 0) {
-
-            alert(
-                "Order amount must be greater than ₹0."
-            );
-
-            return;
-
-        }
-
-
-        // -----------------------------------------
-        // Get Existing Orders
-        // -----------------------------------------
-
-        let orders =
-            JSON.parse(
-                localStorage.getItem("factoryOrders")
-            ) || [];
-
-
-        // -----------------------------------------
-        // Duplicate Order ID
-        // -----------------------------------------
-
-        const duplicate =
-            orders.some(
-                order =>
-                    order.id.toLowerCase() ===
-                    id.toLowerCase()
-            );
-
-
-        if (duplicate) {
-
-            alert(
-                "This Order ID already exists."
-            );
-
-            return;
-
-        }
-
-
-        // -----------------------------------------
-        // Create Order
-        // -----------------------------------------
-
-        const newOrder = {
-
-            id: id,
-
-            customer: customer,
-
-            product: product,
-
-            amount: amount,
-
-            payment: payment,
-
-            delivery: delivery
-
-        };
-
-
-        orders.push(newOrder);
-
-
-        // -----------------------------------------
-        // Save
-        // -----------------------------------------
-
-        localStorage.setItem(
-            "factoryOrders",
-            JSON.stringify(orders)
+        const response = await fetch(
+            "http://localhost:5000/api/orders",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    orderNumber: id,
+                    customerName: customer,
+                    items: [
+                        {
+                            productName: product,
+                            quantity: 1,
+                            rate: amount
+                        }
+                    ],
+                    gstRate: 0,
+                    paymentStatus: payment.toLowerCase(),
+                    deliveryStatus: delivery.toLowerCase().replaceAll(" ", "-"),
+                    expectedDeliveryDate: expectedDeliveryDate || null
+                })
+            }
         );
 
+        const data = await response.json();
 
-        // -----------------------------------------
-        // Close Modal
-        // -----------------------------------------
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to create order.");
+        }
+
+        alert("Order created successfully!");
 
         closeOrderModal();
 
-
-        // -----------------------------------------
-        // Refresh Page
-        // -----------------------------------------
-
         location.reload();
+
+    } catch (error) {
+
+        console.error("Create Order Error:", error);
+
+        alert(error.message);
 
     }
 
+}
 
     // -----------------------------------------
     // New Order Button
@@ -5393,8 +5325,8 @@ document.addEventListener("DOMContentLoaded", function () {
         document
             .getElementById("newInvoiceForm")
             .addEventListener(
-                "submit",
-                function (event) {
+               "submit",
+                async function (event) {
 
                     event.preventDefault();
 
@@ -5463,6 +5395,57 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     const total =
                         subtotal + gstAmount;
+                    
+                        
+                    // SAVE INVOICE TO BACKEND
+
+                    const invoiceNumber =
+                        "INV-" + Date.now();
+
+                    const token =
+                        localStorage.getItem("token") ||
+                        localStorage.getItem("accessToken");
+
+                    try {
+                        const response = await fetch(
+                            "http://localhost:5000/api/invoices",
+                            {
+                                method: "POST",
+                                headers: {
+                                    "Content-Type": "application/json",
+                                    ...(token
+                                        ? { Authorization: `Bearer ${token}` }
+                                        : {})
+                                },
+                                body: JSON.stringify({
+                                    invoiceNumber: invoiceNumber,
+                                    customerName: customer,
+                                    customerGST: customerGST,
+                                    customerAddress: address,
+                                    items: [
+                                        {
+                                            productName: product,
+                                            quantity: qty,
+                                            rate: price
+                                        }
+                                    ],
+                                    gstRate: gstRate
+                                })
+                            }
+                        );
+
+                        const result = await response.json();
+
+                        if (!response.ok) {
+                            throw new Error(
+                                result.message || "Invoice save failed."
+                            );
+                        }
+
+                    } catch (error) {
+                        alert("Invoice save failed: " + error.message);
+                        return;
+                    }
 
 
                     // ---------------------------------
@@ -5631,6 +5614,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     }
 
+                 
+                window.dispatchEvent(
+    new Event("factoryos:invoices-updated")
+);
 
                     modal.remove();
 
@@ -5677,11 +5664,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     printInvoiceBtn.addEventListener("click", function () {
 
-        console.log("PRINT BUTTON CLICKED");
+       console.log("PRINT BUTTON CLICKED");
 
-    setTimeout(() => {
-    window.print();
-}, 100);
+window.print();
 
     });
 

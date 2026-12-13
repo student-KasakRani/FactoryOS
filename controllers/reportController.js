@@ -39,15 +39,18 @@ const getProductionReport = async (req, res) => {
         }
 
 
-        // Get production records
-        const productions = await Production.find(filter)
-            .populate(
-                "machine",
-                "name machineCode"
-            )
-            .sort({
-                productionDate: -1
-            });
+       const productions = await Production.find(filter)
+    .populate(
+        "machine",
+        "name machineCode"
+    )
+    .populate(
+        "materialUsageAnalysis.rawMaterial",
+        "name materialCode unit"
+    )
+    .sort({
+        productionDate: -1
+    });
 
 
         // Calculate totals

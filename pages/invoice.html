@@ -12,6 +12,109 @@
 
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+          
+
+<style>
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 8mm;
+    }
+
+    html,
+    body {
+        width: auto !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+    }
+
+    body * {
+        visibility: hidden !important;
+    }
+
+    #invoicePreview,
+    #invoicePreview * {
+        visibility: visible !important;
+    }
+
+    #invoicePreview {
+        position: absolute !important;
+        break-inside: auto !important;
+        top: 0 !important;
+        left: 0 !important;
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+        overflow: visible !important;
+        transform: none !important;
+        box-shadow: none !important;
+        border: none !important;
+    }
+
+    #invoicePreview > div {
+        min-width: 0 !important;
+        padding: 10px !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+    }
+
+    #invoicePreview button,
+    #printInvoiceBtn,
+    #newInvoiceBtn,
+    aside,
+    nav {
+        display: none !important;
+    }
+
+  #invoicePreview table {
+    width: 100% !important;
+    table-layout: auto !important;
+    font-size: 13px !important;
+    border-collapse: collapse !important;
+}
+
+#invoicePreview th,
+#invoicePreview td {
+    padding: 8px 6px !important;
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+    white-space: normal !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+}
+
+#invoicePreview th {
+    font-weight: 700 !important;
+}
+
+#invoicePreview td {
+    color: #1e293b !important;
+}
+
+    #invoicePreview h1,
+    #invoicePreview h2,
+    #invoicePreview h3,
+    #invoicePreview p,
+    #invoicePreview span {
+        overflow-wrap: anywhere;
+    }
+
+}
+</style>
+
 </head>
 
 <body class="min-h-screen overflow-x-hidden bg-slate-50 text-slate-900">
@@ -159,7 +262,7 @@
             </div>
 
             <!-- Invoice Preview -->
-            <div class="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-3">
+            <div id="invoicePreview" class="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-3">
 
                 <!-- Invoice -->
                 <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8 xl:col-span-2">
@@ -167,7 +270,9 @@
                     <div class="flex flex-col items-start justify-between gap-4 border-b border-slate-200 pb-6 sm:flex-row">
 
                         <div>
-                            <h2 class="text-3xl font-bold text-cyan-600">
+                            <h2
+                            id="previewFactoryName"
+                             class="text-3xl font-bold text-cyan-600">
                                 FactoryOS
                             </h2>
 
@@ -185,11 +290,15 @@
                                 INVOICE
                             </h2>
 
-                            <p class="mt-2 text-slate-500">
+                            <p 
+                            id="previewInvoiceNumber"
+                            class="mt-2 text-slate-500">
                                 INV-2026-001
                             </p>
 
-                            <p class="text-slate-500">
+                            <p
+                            id="previewInvoiceDate"
+                            class="text-slate-500">
                                 Date : 25 July 2026
                             </p>
                         </div>
@@ -204,13 +313,13 @@
                                 Bill To
                             </h3>
 
-                            <p>ABC Packaging Pvt Ltd</p>
+                            <p id="previewCustomerName">ABC Packaging Pvt Ltd</p>
 
-                            <p class="text-slate-500">
+                            <p id="previewCustomerAddress" class="text-slate-500">
                                 Delhi, India
                             </p>
 
-                            <p class="text-slate-500">
+                            <p  id="previewCustomerGST" class="text-slate-500">
                                 GST : 07ABCDE1234A1Z2
                             </p>
                         </div>
@@ -243,7 +352,7 @@
                                 </tr>
                             </thead>
 
-                            <tbody class="divide-y divide-slate-100 text-slate-700">
+                            <tbody id="previewInvoiceItems" class="divide-y divide-slate-100 text-slate-700">
 
                                 <tr class="transition hover:bg-slate-50">
                                     <td class="whitespace-nowrap px-6 py-4">
@@ -284,18 +393,18 @@
 
                         <div class="flex justify-between gap-3">
                             <span>Subtotal</span>
-                            <span class="whitespace-nowrap">₹1,05,000</span>
+                            <span id="previewSubtotal" class="whitespace-nowrap">₹1,05,000</span>
                         </div>
 
                         <div class="flex justify-between gap-3">
                             <span>GST (18%)</span>
-                            <span class="whitespace-nowrap">₹18,900</span>
+                            <span id="previewGSTAmount" class="whitespace-nowrap">₹18,900</span>
                         </div>
 
                         <div class="flex justify-between gap-3 border-t border-slate-200 pt-4 text-lg font-bold sm:text-xl">
                             <span>Total</span>
 
-                            <span class="whitespace-nowrap text-cyan-600">
+                            <span id="previewTotal" class="whitespace-nowrap text-cyan-600">
                                 ₹1,23,900
                             </span>
                         </div>
@@ -314,7 +423,9 @@
                             📱 Send WhatsApp
                         </button>
 
-                        <button class="w-full rounded-xl bg-blue-600 py-3 text-white transition hover:bg-blue-700">
+                        <button
+                          id="sendInvoiceEmailBtn"
+                        class="w-full rounded-xl bg-blue-600 py-3 text-white transition hover:bg-blue-700">
                             📧 Send Email
                         </button>
 
@@ -339,7 +450,9 @@
                         </p>
                     </div>
 
-                    <button class="shrink-0 rounded-xl bg-cyan-500 px-4 py-2 text-white transition hover:bg-cyan-600 sm:px-5">
+                    <button 
+                    id="viewAllInvoicesBtn"
+                    class="shrink-0 rounded-xl bg-cyan-500 px-4 py-2 text-white transition hover:bg-cyan-600 sm:px-5">
                         View All
                     </button>
 
@@ -359,7 +472,7 @@
                             </tr>
                         </thead>
 
-                        <tbody class="divide-y divide-slate-100 text-slate-700">
+                        <tbody id="recentInvoicesBody" class="divide-y divide-slate-100 text-slate-700">
 
                             <tr class="transition hover:bg-slate-50">
 
@@ -441,6 +554,7 @@
 
 <script src="../js/app.js"></script>
 <script src="../js/sidebar.js"></script>
+<script src="../js/invoice.js"></script>
 
 </body>
 </html>

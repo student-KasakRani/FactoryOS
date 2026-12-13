@@ -205,10 +205,10 @@
                         </span>
                     </div>
 
-                    <h3 class="mt-3 text-3xl font-bold
-                    text-cyan-600 sm:text-4xl">
-                        ₹58.2L
-                    </h3>
+                   <h3 id="revenueKpi" class="mt-3 text-3xl font-bold
+text-cyan-600 sm:text-4xl">
+    ₹0
+</h3>
                 </article>
 
                 <!-- ORDERS -->
@@ -226,10 +226,10 @@
                         </span>
                     </div>
 
-                    <h3 class="mt-3 text-3xl font-bold
-                    text-slate-900 sm:text-4xl">
-                        1245
-                    </h3>
+          <h3 id="ordersKpi" class="mt-3 text-3xl font-bold
+text-slate-900 sm:text-4xl">
+    0
+</h3>
                 </article>
 
                 <!-- PRODUCTION -->
@@ -247,10 +247,10 @@
                         </span>
                     </div>
 
-                    <h3 class="mt-3 text-3xl font-bold
-                    text-emerald-500 sm:text-4xl">
-                        96%
-                    </h3>
+                    <h3 id="productionKpi" class="mt-3 text-3xl font-bold
+text-emerald-500 sm:text-4xl">
+    0%
+</h3>
                 </article>
 
                 <!-- PROFIT -->
@@ -268,10 +268,10 @@
                         </span>
                     </div>
 
-                    <h3 class="mt-3 text-3xl font-bold
-                    text-amber-500 sm:text-4xl">
-                        ₹18L
-                    </h3>
+                    <h3 id="profitKpi" class="mt-3 text-3xl font-bold
+text-amber-500 sm:text-4xl">
+    ₹0
+</h3>
                 </article>
 
             </div>
@@ -303,147 +303,37 @@
                         </span>
                     </div>
 
-                    <!-- Static Tailwind chart preview -->
-                    <div class="relative">
-                        <div class="flex h-64 gap-3 sm:h-72">
+                    
+<!-- Dynamic Revenue Chart -->
+<div class="relative h-64 sm:h-72">
+    <canvas id="revenueChart"></canvas>
+</div>
 
-                            <div class="flex w-9 shrink-0 flex-col
-                            justify-between pb-7 text-right text-xs text-slate-400">
-                                <span>₹15L</span>
-                                <span>₹10L</span>
-                                <span>₹5L</span>
-                                <span>₹0</span>
-                            </div>
+<p class="mt-5 text-xs text-slate-400">
+    Monthly revenue generated from paid invoices.
+</p>
 
-                            <div class="relative flex min-w-0 flex-1
-                            items-end justify-around gap-2 pb-7">
-
-                                <div class="pointer-events-none absolute inset-0
-                                flex flex-col justify-between pb-7">
-                                    <div class="border-t border-slate-100"></div>
-                                    <div class="border-t border-slate-100"></div>
-                                    <div class="border-t border-slate-100"></div>
-                                    <div class="border-t border-slate-200"></div>
-                                </div>
-
-                                <div class="relative flex h-full flex-1
-                                flex-col justify-end">
-                                    <div class="w-full rounded-t-md bg-cyan-200"
-                                         style="height:42%"></div>
-                                    <span class="absolute -bottom-6 w-full
-                                    text-center text-xs text-slate-500">Apr</span>
-                                </div>
-
-                                <div class="relative flex h-full flex-1
-                                flex-col justify-end">
-                                    <div class="w-full rounded-t-md bg-cyan-300"
-                                         style="height:54%"></div>
-                                    <span class="absolute -bottom-6 w-full
-                                    text-center text-xs text-slate-500">May</span>
-                                </div>
-
-                                <div class="relative flex h-full flex-1
-                                flex-col justify-end">
-                                    <div class="w-full rounded-t-md bg-cyan-400"
-                                         style="height:49%"></div>
-                                    <span class="absolute -bottom-6 w-full
-                                    text-center text-xs text-slate-500">Jun</span>
-                                </div>
-
-                                <div class="relative flex h-full flex-1
-                                flex-col justify-end">
-                                    <div class="w-full rounded-t-md bg-cyan-500"
-                                         style="height:68%"></div>
-                                    <span class="absolute -bottom-6 w-full
-                                    text-center text-xs text-slate-500">Jul</span>
-                                </div>
-
-                                <div class="relative flex h-full flex-1
-                                flex-col justify-end">
-                                    <div class="w-full rounded-t-md bg-cyan-500"
-                                         style="height:78%"></div>
-                                    <span class="absolute -bottom-6 w-full
-                                    text-center text-xs text-slate-500">Aug</span>
-                                </div>
-
-                                <div class="relative flex h-full flex-1
-                                flex-col justify-end">
-                                    <div class="w-full rounded-t-md bg-cyan-600"
-                                         style="height:91%"></div>
-                                    <span class="absolute -bottom-6 w-full
-                                    text-center text-xs text-slate-500">Sep</span>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-
-                    <p class="mt-5 text-xs text-slate-400">
-                        Illustrative chart preview — connect actual revenue data
-                        through the existing reports logic.
-                    </p>
                 </article>
+              
+            
+<!-- MACHINE STATUS OVERVIEW -->
+<article class="min-w-0 rounded-2xl border border-slate-200
+bg-white p-5 shadow-sm sm:p-6">
 
-                <!-- MACHINE EFFICIENCY -->
-                <article class="min-w-0 rounded-2xl border border-slate-200
-                bg-white p-5 shadow-sm sm:p-6">
+    <h2 class="mb-6 text-xl font-bold text-slate-900 sm:text-2xl">
+        Machine Status Overview
+    </h2>
 
-                    <h2 class="mb-6 text-xl font-bold
-                    text-slate-900 sm:text-2xl">
-                        Machine Efficiency
-                    </h2>
+    <div id="machineStatusContainer" class="space-y-5">
+        <p class="text-sm text-slate-400">
+            Loading machine data...
+        </p>
+    </div>
 
-                    <div class="space-y-6">
+</article>
 
-                        <div>
-                            <div class="mb-2 flex justify-between gap-3 text-sm">
-                                <span class="font-medium text-slate-700">
-                                    Extruder
-                                </span>
-                                <span class="font-semibold text-emerald-600">
-                                    96%
-                                </span>
-                            </div>
 
-                            <div class="h-3 overflow-hidden rounded-full bg-slate-100">
-                                <div class="h-full w-[96%] rounded-full bg-emerald-500"></div>
-                            </div>
-                        </div>
-
-                        <div>
-                            <div class="mb-2 flex justify-between gap-3 text-sm">
-                                <span class="font-medium text-slate-700">
-                                    Printing
-                                </span>
-                                <span class="font-semibold text-amber-500">
-                                    88%
-                                </span>
-                            </div>
-
-                            <div class="h-3 overflow-hidden rounded-full bg-slate-100">
-                                <div class="h-full w-[88%] rounded-full bg-amber-400"></div>
-                            </div>
-                        </div>
-
-                        <div>
-                            <div class="mb-2 flex justify-between gap-3 text-sm">
-                                <span class="font-medium text-slate-700">
-                                    Cutting
-                                </span>
-                                <span class="font-semibold text-red-500">
-                                    72%
-                                </span>
-                            </div>
-
-                            <div class="h-3 overflow-hidden rounded-full bg-slate-100">
-                                <div class="h-full w-[72%] rounded-full bg-red-500"></div>
-                            </div>
-                        </div>
-
-                    </div>
-                </article>
-
-            </div>
+               </div>
 
             <!-- PRODUCTION + MATERIAL USAGE -->
             <div class="grid grid-cols-1 gap-5 xl:grid-cols-2 lg:gap-6">
@@ -461,120 +351,42 @@
                         Production output across six months
                     </p>
 
-                    <div class="mt-7 flex h-52 items-end justify-around gap-3
-                    border-b border-slate-200 pb-0">
-
-                        <div class="flex h-full flex-1 flex-col
-                        items-center justify-end gap-2">
-                            <div class="w-full max-w-12 rounded-t-md
-                            bg-cyan-200" style="height:65%"></div>
-                            <span class="text-xs text-slate-500">Apr</span>
-                        </div>
-
-                        <div class="flex h-full flex-1 flex-col
-                        items-center justify-end gap-2">
-                            <div class="w-full max-w-12 rounded-t-md
-                            bg-cyan-300" style="height:73%"></div>
-                            <span class="text-xs text-slate-500">May</span>
-                        </div>
-
-                        <div class="flex h-full flex-1 flex-col
-                        items-center justify-end gap-2">
-                            <div class="w-full max-w-12 rounded-t-md
-                            bg-cyan-400" style="height:69%"></div>
-                            <span class="text-xs text-slate-500">Jun</span>
-                        </div>
-
-                        <div class="flex h-full flex-1 flex-col
-                        items-center justify-end gap-2">
-                            <div class="w-full max-w-12 rounded-t-md
-                            bg-cyan-500" style="height:82%"></div>
-                            <span class="text-xs text-slate-500">Jul</span>
-                        </div>
-
-                        <div class="flex h-full flex-1 flex-col
-                        items-center justify-end gap-2">
-                            <div class="w-full max-w-12 rounded-t-md
-                            bg-cyan-500" style="height:78%"></div>
-                            <span class="text-xs text-slate-500">Aug</span>
-                        </div>
-
-                        <div class="flex h-full flex-1 flex-col
-                        items-center justify-end gap-2">
-                            <div class="w-full max-w-12 rounded-t-md
-                            bg-cyan-600" style="height:92%"></div>
-                            <span class="text-xs text-slate-500">Sep</span>
-                        </div>
-
-                    </div>
+                    <div id="productionChart"
+     class="mt-7 flex h-52 items-end justify-around gap-3
+     border-b border-slate-200 pb-0">
+</div>
 
                     <p class="mt-4 text-xs text-slate-400">
-                        Illustrative preview — replace with actual production data.
-                    </p>
+    Actual production output based on production records.
+</p>
                 </article>
 
-                <!-- MATERIAL USAGE -->
-                <article class="min-w-0 rounded-2xl border border-slate-200
-                bg-white p-5 shadow-sm sm:p-6">
+                
+<!-- MATERIAL USAGE -->
+<article class="min-w-0 rounded-2xl border border-slate-200
+bg-white p-5 shadow-sm sm:p-6">
 
-                    <h2 class="text-xl font-bold
-                    text-slate-900 sm:text-2xl">
-                        Material Usage
-                    </h2>
+    <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">
+        Material Usage
+    </h2>
 
-                    <p class="mt-1 text-sm text-slate-500">
-                        Material consumption breakdown
-                    </p>
+    <p class="mt-1 text-sm text-slate-500">
+        Actual material consumption breakdown
+    </p>
 
-                    <div class="mt-8 space-y-5">
+    <div id="materialUsageContainer" class="mt-8 space-y-5">
 
-                        <div>
-                            <div class="mb-2 flex justify-between gap-3 text-sm">
-                                <span class="text-slate-600">Plastic Granules</span>
-                                <span class="font-semibold text-slate-800">40%</span>
-                            </div>
-                            <div class="h-3 overflow-hidden rounded-full bg-slate-100">
-                                <div class="h-full w-[40%] rounded-full bg-cyan-600"></div>
-                            </div>
-                        </div>
+        <p class="text-sm text-slate-400">
+            Loading material usage data...
+        </p>
 
-                        <div>
-                            <div class="mb-2 flex justify-between gap-3 text-sm">
-                                <span class="text-slate-600">Printing Ink</span>
-                                <span class="font-semibold text-slate-800">20%</span>
-                            </div>
-                            <div class="h-3 overflow-hidden rounded-full bg-slate-100">
-                                <div class="h-full w-[20%] rounded-full bg-violet-500"></div>
-                            </div>
-                        </div>
+    </div>
 
-                        <div>
-                            <div class="mb-2 flex justify-between gap-3 text-sm">
-                                <span class="text-slate-600">Packaging Rolls</span>
-                                <span class="font-semibold text-slate-800">25%</span>
-                            </div>
-                            <div class="h-3 overflow-hidden rounded-full bg-slate-100">
-                                <div class="h-full w-[25%] rounded-full bg-emerald-500"></div>
-                            </div>
-                        </div>
+    <p class="mt-5 text-xs text-slate-400">
+        Based on actual material consumption recorded in production.
+    </p>
 
-                        <div>
-                            <div class="mb-2 flex justify-between gap-3 text-sm">
-                                <span class="text-slate-600">Other Materials</span>
-                                <span class="font-semibold text-slate-800">15%</span>
-                            </div>
-                            <div class="h-3 overflow-hidden rounded-full bg-slate-100">
-                                <div class="h-full w-[15%] rounded-full bg-amber-500"></div>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <p class="mt-5 text-xs text-slate-400">
-                        Illustrative usage breakdown; actual figures require
-                        inventory/production data.
-                    </p>
-                </article>
+</article>
 
             </div>
 
@@ -690,6 +502,9 @@
 
 <!-- Shared sidebar JavaScript: separate file -->
 <script src="../js/sidebar.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="../js/reports.js" defer></script>
+
 
 </body>
 </html>
