@@ -1,6 +1,6 @@
 
 document.addEventListener("DOMContentLoaded", () => {
-    const API_URL = "http://localhost:5000/api/orders";
+    const API_URL = "https://factoryos-backend-4lrw.onrender.com/api/orders";
     const tableBody = document.getElementById("ordersTableBody");
     const searchInput = document.getElementById("orderSearch");
 
@@ -165,7 +165,7 @@ async function updateOrder(orderId, updatedData) {
 
     try {
         const response = await fetch(
-            `http://localhost:5000/api/orders/${orderId}`,
+            `https://factoryos-backend-4lrw.onrender.com/api/orders/${orderId}`,
             {
                 method: "PUT",
                 headers: {
@@ -215,7 +215,7 @@ async function deleteOrder(orderId) {
 
     try {
         const response = await fetch(
-            `http://localhost:5000/api/orders/${orderId}`,
+            `https://factoryos-backend-4lrw.onrender.com/api/orders/${orderId}`,
             {
                 method: "DELETE",
                 headers: {

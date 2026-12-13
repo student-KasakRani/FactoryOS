@@ -90,7 +90,7 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
 
             const response = await fetch(
-                "http://localhost:5000/api/auth/login",
+                "https://factoryos-backend-4lrw.onrender.com/api/auth/login",
                 {
                     method: "POST",
 

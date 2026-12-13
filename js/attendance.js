@@ -1,6 +1,6 @@
 
 document.addEventListener("DOMContentLoaded", () => {
-    const API_BASE = "http://localhost:5000/api";
+    const API_BASE = "https://factoryos-backend-4lrw.onrender.com/api";
 
     const employeeSelect = document.getElementById("employeeSelect");
     const LAST_EMPLOYEE_KEY = "factoryos_last_attendance_employee";

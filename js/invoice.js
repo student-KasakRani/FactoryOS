@@ -4,7 +4,7 @@
  // ========================================
 
 document.addEventListener("DOMContentLoaded", function () {
-    const apiBase = "http://localhost:5000/api";
+    const apiBase = "https://factoryos-backend-4lrw.onrender.com/api";
 
     function getToken() {
         return (

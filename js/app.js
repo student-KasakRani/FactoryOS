@@ -5,7 +5,7 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    const apiBase = "http://localhost:5000/api";
+    const apiBase = "https://factoryos-backend-4lrw.onrender.com/api";
 
     const token =
         localStorage.getItem("token") ||
@@ -4790,7 +4790,7 @@ document.addEventListener("DOMContentLoaded", function () {
     try {
 
         const response = await fetch(
-            "http://localhost:5000/api/orders",
+            "https://factoryos-backend-4lrw.onrender.com/api/orders",
             {
                 method: "POST",
                 headers: {
@@ -5408,7 +5408,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     try {
                         const response = await fetch(
-                            "http://localhost:5000/api/invoices",
+                            "https://factoryos-backend-4lrw.onrender.com/api/invoices",
                             {
                                 method: "POST",
                                 headers: {

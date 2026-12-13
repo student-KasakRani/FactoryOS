@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
     // LOCAL DEVELOPMENT API
-    const API_BASE = "http://localhost:5000/api";
+    const API_BASE = "https://factoryos-backend-4lrw.onrender.com/api";
 
     // HTML ELEMENTS
     const tableBody = document.getElementById("employeesTableBody");
