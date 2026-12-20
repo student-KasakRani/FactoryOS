@@ -34,7 +34,8 @@ const rawMaterialSchema = new mongoose.Schema(
                 "ton",
                 "liter",
                 "piece",
-                "meter"
+                "meter",
+                 "roll"
             ],
             required: true
         },
