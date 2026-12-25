@@ -97,6 +97,13 @@ const getRawMaterials = async (req, res) => {
     try {
         const factoryId = req.user.factoryId;
 
+        console.log("FACTORYOS DIAGNOSTIC:", {
+    database: require("mongoose").connection.name,
+    user: req.user.name,
+    role: req.user.role,
+    factoryId: String(factoryId)
+});
+
         if (!factoryId) {
             return res.status(400).json({
                 success: false,
@@ -111,6 +118,7 @@ const getRawMaterials = async (req, res) => {
             .sort({ createdAt: -1 })
             .populate("createdBy", "name email role")
             .populate("supplier", "name companyName email phone");
+            console.log("FACTORYOS MATERIAL COUNT:", rawMaterials.length);
 
         return res.json({
             success: true,
@@ -266,5 +274,5 @@ module.exports = {
     createRawMaterial,
     getRawMaterials,
     updateRawMaterialStock,
-     getLowStockMaterials
+    getLowStockMaterials
 };
