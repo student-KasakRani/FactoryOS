@@ -353,7 +353,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     ${material.category || "—"}
                 </td>
 
-                <td class="font-medium text-white">
+                <td class="font-medium text-slate-900">
                     ${formatNumber(stock)}
                     ${material.unit || ""}
                 </td>
