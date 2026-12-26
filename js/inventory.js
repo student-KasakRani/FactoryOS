@@ -340,7 +340,7 @@ document.addEventListener("DOMContentLoaded", () => {
             row.innerHTML = `
                 <td class="p-4">
                     <div>
-                        <p class="font-semibold text-white">
+                        <p class="font-semibold text-slate-900">
     ${material.name || "—"}
 </p>
 
@@ -349,8 +349,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         </p>
                     </div>
                 </td>
-
-                <td class="text-slate-700">
+                <td class="font-medium text-slate-700">
                     ${material.category || "—"}
                 </td>
 
@@ -359,12 +358,12 @@ document.addEventListener("DOMContentLoaded", () => {
                     ${material.unit || ""}
                 </td>
 
-                <td class="text-white">
+                <td class="text-slate-700">
                     ${formatNumber(minimum)}
                     ${material.unit || ""}
                 </td>
 
-                <td class="text-white">
+                <td class="text-slate-700">
                     ${supplierName}
                 </td>
 
