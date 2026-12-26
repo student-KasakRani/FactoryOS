@@ -164,7 +164,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function renderSummaryCards() {
         const cards =
             document.querySelectorAll(
-                "main section > div.grid.grid-cols-4 > div"
+               "main section > div.grid.grid-cols-1 > div"
             );
 
         if (cards.length < 4) {
