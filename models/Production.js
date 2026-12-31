@@ -55,6 +55,12 @@ const productionSchema = new mongoose.Schema(
             min: 0
         },
 
+      rejectionReason: {
+    type: String,
+    trim: true,
+    default: ""
+},
+
         unit: {
             type: String,
             default: "units",
@@ -86,6 +92,38 @@ const productionSchema = new mongoose.Schema(
             min: 0
         },
 
+      wastageQuantity: {
+    type: Number,
+    default: 0,
+    min: 0
+},
+
+reusableWastageQuantity: {
+    type: Number,
+    default: 0,
+    min: 0
+},
+
+wastageCategory: {
+    type: String,
+    enum: [
+        "cutting_waste",
+        "machine_setting",
+        "machine_fault",
+        "material_defect",
+        "operator_error",
+        "production_defect",
+        "other"
+    ],
+    default: "other"
+},
+
+wastageReason: {
+    type: String,
+    trim: true,
+    default: ""
+},
+
         unit: {
             type: String,
             trim: true
@@ -112,6 +150,38 @@ const productionSchema = new mongoose.Schema(
             required: true,
             min: 0
         },
+
+      wastageQuantity: {
+    type: Number,
+    default: 0,
+    min: 0
+},
+
+reusableWastageQuantity: {
+    type: Number,
+    default: 0,
+    min: 0
+},
+
+wastageCategory: {
+    type: String,
+    enum: [
+        "cutting_waste",
+        "machine_setting",
+        "machine_fault",
+        "material_defect",
+        "operator_error",
+        "production_defect",
+        "other"
+    ],
+    default: "other"
+},
+
+wastageReason: {
+    type: String,
+    trim: true,
+    default: ""
+},
 
         difference: {
             type: Number,

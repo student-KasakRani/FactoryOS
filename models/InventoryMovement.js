@@ -42,6 +42,26 @@ production: {
             required: true
         },
 
+        wastageCategory: {
+    type: String,
+    enum: [
+        "cutting_waste",
+        "machine_setting",
+        "machine_fault",
+        "material_defect",
+        "operator_error",
+        "production_defect",
+        "other"
+    ],
+    default: "other"
+},
+
+reusableWastageQuantity: {
+    type: Number,
+    default: 0,
+    min: 0
+},
+
         previousStock: {
             type: Number,
             required: true,

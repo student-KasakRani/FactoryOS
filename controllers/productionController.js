@@ -5,6 +5,17 @@ const RawMaterial = require("../models/RawMaterial");
 const InventoryMovement = require("../models/InventoryMovement");
 const Product = require("../models/Product");
 
+
+const ALLOWED_WASTAGE_CATEGORIES = [
+    "cutting_waste",
+    "machine_setting",
+    "machine_fault",
+    "material_defect",
+    "operator_error",
+    "production_defect",
+    "other"
+];
+
 // ======================================================
 // CREATE PRODUCTION
 // ======================================================
@@ -20,6 +31,7 @@ const createProduction = async (req, res) => {
             targetQuantity,
             producedQuantity,
             rejectedQuantity,
+            rejectionReason,
             unit,
             status,
             notes,
@@ -88,6 +100,25 @@ const createProduction = async (req, res) => {
                 message: "Produced quantity cannot exceed target quantity."
             });
         }
+
+        if (rejected > produced) {
+    return res.status(400).json({
+        success: false,
+        message:
+            "Rejected quantity cannot exceed total produced quantity."
+    });
+}
+
+const finalRejectionReason = String(
+    rejectionReason || ""
+).trim();
+
+if (rejected > 0 && !finalRejectionReason) {
+    return res.status(400).json({
+        success: false,
+        message: "Rejection reason is required."
+    });
+}
 
         // Check machine belongs to user's factory
         const machine = await Machine.findOne({
@@ -180,6 +211,43 @@ const createProduction = async (req, res) => {
                 });
             }
 
+            const wastageQuantity = Number(item.wastageQuantity || 0);
+
+const reusableWastageQuantity = Number(
+    item.reusableWastageQuantity || 0
+);
+
+const wastageCategory = item.wastageCategory || "other";
+const wastageReason = String(item.wastageReason || "").trim();
+
+if (
+    !Number.isFinite(wastageQuantity) ||
+    !Number.isFinite(reusableWastageQuantity) ||
+    wastageQuantity < 0 ||
+    reusableWastageQuantity < 0 ||
+    wastageQuantity > quantity ||
+    reusableWastageQuantity > wastageQuantity
+) {
+    return res.status(400).json({
+        success: false,
+        message: "Invalid material wastage quantities."
+    });
+}
+
+if (!ALLOWED_WASTAGE_CATEGORIES.includes(wastageCategory)) {
+    return res.status(400).json({
+        success: false,
+        message: "Invalid wastage category."
+    });
+}
+
+if (wastageQuantity > 0 && !wastageReason) {
+    return res.status(400).json({
+        success: false,
+        message: "Wastage reason is required."
+    });
+}
+
             // Check raw material belongs to same factory
             const material = await RawMaterial.findOne({
                 _id: item.rawMaterial,
@@ -240,11 +308,9 @@ const createProduction = async (req, res) => {
             // --------------------------------------------------
             // EXPECTED VS ACTUAL USAGE
             // --------------------------------------------------
-
             const expectedQuantity =
-                (target / product.standardProductionQuantity) *
-                productStandard.standardQuantity;
-
+               (produced / product.standardProductionQuantity) *
+                  productStandard.standardQuantity;
             const difference =
                 quantity - expectedQuantity;
 
@@ -266,21 +332,36 @@ const createProduction = async (req, res) => {
                 actualQuantity: Number(
                     quantity.toFixed(2)
                 ),
+
+              wastageQuantity: Number(
+                wastageQuantity.toFixed(2)
+              ),
+              reusableWastageQuantity: Number(
+                reusableWastageQuantity.toFixed(2)
+            ),
+
+             wastageCategory,
+             wastageReason,
+
                 difference: Number(
                     difference.toFixed(2)
-                ),
+               ),
                 usagePercentage: Number(
                     usagePercentage.toFixed(2)
-                ),
+              ),
                 status: usageStatus,
                 unit: actualUnit
             });
 
-            materialsToConsume.push({
-                material,
-                quantity,
-                unit: actualUnit
-            });
+           materialsToConsume.push({
+            material,
+             quantity,
+             unit: actualUnit,
+             wastageQuantity,
+             reusableWastageQuantity,
+             wastageCategory,
+              wastageReason
+           }); 
         }
 
         // --------------------------------------------------
@@ -317,6 +398,7 @@ const createProduction = async (req, res) => {
             targetQuantity: target,
             producedQuantity: produced,
             rejectedQuantity: rejected,
+            rejectionReason: finalRejectionReason,
             unit: unit || product.unit || "units",
             status: productionStatus,
             notes,
@@ -355,6 +437,36 @@ const createProduction = async (req, res) => {
                         `Material used for production: ${productName}`,
                     createdBy
                 });
+
+            if (item.wastageQuantity > 0) {
+    await InventoryMovement.create({
+        factory: factoryId,
+        rawMaterial: item.material._id,
+        machine: machineId,
+        production: production._id,
+
+        movementType: "wastage_out",
+        quantity: item.wastageQuantity,
+
+        wastageCategory: item.wastageCategory,
+        reusableWastageQuantity: item.reusableWastageQuantity,
+
+        previousStock: item.material.currentStock,
+        currentStock: item.material.currentStock,
+
+        referenceType: "production",
+        referenceId: production._id,
+
+        reason: item.wastageReason,
+
+        notes:
+            `Category: ${item.wastageCategory}. ` +
+            `Reusable wastage: ${item.reusableWastageQuantity} ${item.unit}`,
+
+        createdBy
+    });
+}
+
             }
         }
 
@@ -637,10 +749,33 @@ const updateProductionStatus = async (req, res) => {
                     throw error;
                 }
 
+                if (rejected > production.producedQuantity) {
+    const error = new Error(
+        "Rejected quantity cannot exceed total produced quantity."
+    );
+    error.statusCode = 400;
+    throw error;
+}
+
                 production.rejectedQuantity = rejected;
             }
 
             const previousStatus = production.status;
+ // ------------------------------------------
+// PREVENT COMPLETED PRODUCTION FROM REOPENING
+// ------------------------------------------
+
+if (previousStatus === "completed") {
+    const error = new Error(
+        "Completed production cannot be edited."
+    );
+    error.statusCode = 400;
+    throw error;
+}
+
+
+
+
 
             // ------------------------------------------
             // RE-CALCULATE MATERIAL USAGE ANALYSIS
@@ -712,11 +847,11 @@ const updateProductionStatus = async (req, res) => {
                 }
 
                 // Expected quantity according to product standard
-                const expectedQuantity =
-                    (
-                        production.targetQuantity /
-                        product.standardProductionQuantity
-                    ) *
+               const expectedQuantity =
+               (
+                   production.producedQuantity /
+                    product.standardProductionQuantity
+                ) *
                     productStandard.standardQuantity;
 
                 const difference =
@@ -747,6 +882,12 @@ const updateProductionStatus = async (req, res) => {
                         usagePercentage.toFixed(2)
                     ),
                     status: usageStatus,
+                    wastageQuantity: Number(
+                      item.wastageQuantity || 0
+                    ),
+                  reusableWastageQuantity: Number(
+                     item.reusableWastageQuantity || 0
+                    ),
                     unit: actualUnit
                 });
 
@@ -798,6 +939,41 @@ const updateProductionStatus = async (req, res) => {
                         ],
                         { session }
                     );
+
+                                        // RECORD WASTAGE WITHOUT DEDUCTING STOCK AGAIN
+                    const wastageQuantity =
+                        Number(item.wastageQuantity || 0);
+
+                    if (wastageQuantity > 0) {
+
+                        await InventoryMovement.create(
+                            [
+                                {
+                                    factory: factoryId,
+                                    rawMaterial: material._id,
+                                    machine: production.machine,
+                                    production: production._id,
+                                    movementType: "wastage_out",
+                                    quantity: wastageQuantity,
+                                    wastageCategory:
+                                        item.wastageCategory || "other",
+                                    reusableWastageQuantity:
+                                        Number(item.reusableWastageQuantity || 0),
+                                    previousStock: material.currentStock,
+                                    currentStock: material.currentStock,
+                                    referenceType: "production",
+                                    referenceId: production._id,
+                                    reason:
+                                        item.wastageReason ||
+                                        "Wastage recorded during production",
+                                    notes:
+                                        `Category: ${item.wastageCategory || "other"}`,
+                                    createdBy
+                                }
+                            ],
+                            { session }
+                        );
+                    }
                 }
             }
 
